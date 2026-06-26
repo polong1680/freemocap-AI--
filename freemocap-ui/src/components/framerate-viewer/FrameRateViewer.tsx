@@ -52,7 +52,6 @@ export const FramerateViewerPanel = ({ isCollapsed = false }: { isCollapsed?: bo
 
     return (
         <div className="framerate-viewer br-1">
-            {/* Header */}
             <div className="framerate-viewer-header">
                 <p className="text bg text-gray">{t('cameraPerformanceMetrics')}</p>
                 <div className="flex gap-1">
@@ -80,14 +79,12 @@ export const FramerateViewerPanel = ({ isCollapsed = false }: { isCollapsed?: bo
                 </div>
             </div>
 
-            {/* Stats table */}
             {showStats && (
                 <div className="framerate-stats-wrapper br-1 border-1 border-black p-1">
                     <FramerateStatisticsView compact={true} />
                 </div>
             )}
 
-            {/* Chart area */}
             <div className={clsx("framerate-charts-area", showTimeseries && showHistogram ? "row" : "column")}>
                 {showTimeseries && (
                     <div className="framerate-chart-panel border-1 border-black br-1">

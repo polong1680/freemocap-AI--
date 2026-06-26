@@ -12,6 +12,7 @@ import { useRealtimePipelineSync } from "@/hooks/useRealtimePipelineSync";
 
 import RTPMediaPipeDetectorSettings from "@/components/pipeline-progress/realtime/realtimepipeline-mediapipedetector-settings";
 import RTPthreeDReconstructionSettings from "@/components/pipeline-progress/realtime/realtimepipeline-3dreconstruction-settings";
+import RTPPipelineActionsFlyout from "@/components/pipeline-progress/realtime/realtimepipeline-actions-flyout";
 
 interface SettingsOverlayProps {
   settings: CameraSettings;
@@ -22,6 +23,7 @@ interface SettingsOverlayProps {
 type ActiveState = {
   trackingSettings: boolean;
   filterSettings: boolean;
+  pipelineSettings: boolean;
 };
 
 export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
@@ -41,6 +43,7 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
   const [active, setActive] = useState<ActiveState>({
     trackingSettings: false,
     filterSettings: false,
+    pipelineSettings: false,
   });
 
   const toggleActive = (key: keyof ActiveState) => {
@@ -92,7 +95,9 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
     });
 
   const liveClickable = canConnect || canDisconnect;
-  const handleLiveStreamClick = () => {
+
+  const handleLiveButtonClick = () => {
+    if (!liveClickable || isPipelineLoading) return;
     toggleConnection();
   };
 
@@ -213,10 +218,9 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
 
           {/* GROUP 3 */}
           <div className="p-1 br-2 bg-gray live-action-buttons-group-3 flex flex-row items-center gap-1">
-
             <IconButton
               icon={isConnected ? "live-active-icon" : "live-icon"}
-              onClick={handleLiveStreamClick}
+              onClick={handleLiveButtonClick}
               tooltip
               tooltipText={
                 isConnected
@@ -225,10 +229,27 @@ export const SettingsOverlay: React.FC<SettingsOverlayProps> = ({
                     ? "Connect pipeline"
                     : "Select cameras first"
               }
-              tooltipPosition="pos-bottom-right"
-              disabled={!liveClickable || isPipelineLoading}
-              className={`icon-size-25 ${isConnected ? "active" : ""} ${!liveClickable ? "" : ""}`}
+              tooltipPosition="pos-bottom"
+              disabled={isPipelineLoading}
+              style={!liveClickable && !isPipelineLoading ? { opacity: 0.5 } : undefined}
+              className={`icon-size-25 ${isConnected ? "active" : ""}`}
             />
+
+            <div className="modal-container pos-rel">
+              <IconButton
+                icon="settings-icon"
+                onClick={() => toggleActive("pipelineSettings")}
+                tooltip
+                tooltipText="Pipeline Settings"
+                tooltipPosition="pos-bottom"
+                disabled={false}
+                className={`is-menu icon-size-25 ${active.pipelineSettings ? "active" : ""}`}
+              />
+              <RTPPipelineActionsFlyout
+                open={active.pipelineSettings}
+                onClose={() => toggleActive("pipelineSettings")}
+              />
+            </div>
           </div>
 
         </div>
